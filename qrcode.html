@@ -63,8 +63,12 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
         }
 
-        .qr-code canvas {
+        .qr-code img {
             display: block;
+        }
+
+        #qrcode {
+            display: inline-block;
         }
 
         .instruction {
@@ -157,7 +161,7 @@
             <h2>Add LiveData to Your Contacts</h2>
 
             <div class="qr-code">
-                <canvas id="qrcode"></canvas>
+                <div id="qrcode"></div>
             </div>
 
             <p class="instruction">
@@ -180,7 +184,7 @@
         </footer>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         (function() {
             'use strict';
@@ -189,30 +193,28 @@
             function getSubscribeUrl() {
                 var currentUrl = window.location.href;
                 var baseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1);
-                return baseUrl + 'index.html';
+                return baseUrl;
             }
 
             function generateQRCode() {
                 var subscribeUrl = getSubscribeUrl();
-                var canvas = document.getElementById('qrcode');
+                var qrcodeContainer = document.getElementById('qrcode');
                 var urlDisplay = document.getElementById('url-display');
 
                 // Display the URL
                 urlDisplay.textContent = subscribeUrl;
 
-                // Generate QR code
-                QRCode.toCanvas(canvas, subscribeUrl, {
+                // Clear any existing content
+                qrcodeContainer.innerHTML = '';
+
+                // Generate QR code using qrcodejs library
+                new QRCode(qrcodeContainer, {
+                    text: subscribeUrl,
                     width: 250,
-                    margin: 2,
-                    color: {
-                        dark: '#333333',
-                        light: '#ffffff'
-                    },
-                    errorCorrectionLevel: 'M'
-                }, function(error) {
-                    if (error) {
-                        console.error('QR Code generation failed:', error);
-                    }
+                    height: 250,
+                    colorDark: '#333333',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
                 });
             }
 
